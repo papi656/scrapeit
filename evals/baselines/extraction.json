@@ -1,0 +1,683 @@
+{
+  "kind": "extraction_eval",
+  "mode": "record",
+  "generated_at": "2027-01-01T03:05:12.413781+00:00",
+  "model": "openai/gpt-4o-mini",
+  "dataset": "evals/data/extraction.jsonl",
+  "dataset_hash": "e6db739f7f712445a8a2d87d57e62fcada36a0ff9885be42895380c530884695",
+  "data_model": "data_model.yaml",
+  "data_model_hash": "340620220aad9dc71079549e37b1a93c4f330034ccef6cad3d4ce50e9109e90a",
+  "prompt_hash": "2c19d5e7acb74bfd2273d5ccac5d8a036090204c71f147d39b5e369ef3c8345c",
+  "pricing": {
+    "prompt_per_million_usd": 0.15,
+    "completion_per_million_usd": 0.6
+  },
+  "metrics": {
+    "cases": 12,
+    "passed_cases": 9,
+    "case_pass_rate": 0.75,
+    "field_correct": 38,
+    "field_total": 39,
+    "field_accuracy": 0.9743589743589743,
+    "required_present": 10,
+    "required_total": 10,
+    "required_field_pass_rate": 1.0,
+    "hallucinated_fields": 0,
+    "hallucination_opportunities": 10,
+    "hallucination_rate": 0.0,
+    "mean_latency_ms": 1658.6185243310563,
+    "p50_latency_ms": 1572.4425624939613,
+    "p95_latency_ms": 2347.7001660503447,
+    "prompt_tokens": 4155,
+    "completion_tokens": 633,
+    "total_tokens": 4788,
+    "estimated_cost_usd": 0.0010030500000000001
+  },
+  "cases": [
+    {
+      "id": "structured-fields",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Design a globally distributed rate limiter that supports per-user quotas.",
+        "company": "Meta",
+        "role": "Backend Engineer",
+        "role_level": "senior"
+      },
+      "extracted": [
+        {
+          "question": "Design a globally distributed rate limiter that supports per-user quotas.",
+          "company": "Meta",
+          "role": "Backend Engineer",
+          "role_level": "senior",
+          "evidence_url": "https://example.com/posts/1",
+          "_source_url": "https://example.com/posts/1"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Design a globally distributed rate limiter that supports per-user quotas.",
+          "actual": "Design a globally distributed rate limiter that supports per-user quotas.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Meta",
+          "actual": "Meta",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": "Backend Engineer",
+          "actual": "Backend Engineer",
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": "senior",
+          "actual": "senior",
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 2347.7001660503447,
+      "prompt_tokens": 344,
+      "completion_tokens": 63,
+      "total_tokens": 407
+    },
+    {
+      "id": "natural-prose",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Given a binary tree, return its level order traversal.",
+        "company": "Google",
+        "role_level": "new_grad"
+      },
+      "extracted": [
+        {
+          "question": "Given a binary tree, return its level order traversal.",
+          "company": "Google",
+          "role": "software engineer",
+          "role_level": "new_grad",
+          "evidence_url": "https://example.com/posts/2",
+          "_source_url": "https://example.com/posts/2"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Given a binary tree, return its level order traversal.",
+          "actual": "Given a binary tree, return its level order traversal.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Google",
+          "actual": "Google",
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": "new_grad",
+          "actual": "new_grad",
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 1865.2475830167532,
+      "prompt_tokens": 343,
+      "completion_tokens": 62,
+      "total_tokens": 405
+    },
+    {
+      "id": "missing-optionals",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Implement an LRU cache with O(1) get and put.",
+        "company": null,
+        "role": null,
+        "role_level": null
+      },
+      "extracted": [
+        {
+          "question": "Implement an LRU cache with O(1) get and put.",
+          "evidence_url": "https://example.com/posts/3",
+          "_source_url": "https://example.com/posts/3"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Implement an LRU cache with O(1) get and put.",
+          "actual": "Implement an LRU cache with O(1) get and put.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 3,
+      "fatal_error": false,
+      "latency_ms": 1462.8711669938639,
+      "prompt_tokens": 333,
+      "completion_tokens": 36,
+      "total_tokens": 369
+    },
+    {
+      "id": "company-only",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Design a URL shortener that handles millions of redirects per day.",
+        "company": "Amazon",
+        "role": null,
+        "role_level": null
+      },
+      "extracted": [
+        {
+          "question": "Design a URL shortener that handles millions of redirects per day.",
+          "company": "Amazon",
+          "topics": [
+            "system design"
+          ],
+          "evidence_url": "https://example.com/posts/4",
+          "_source_url": "https://example.com/posts/4"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Design a URL shortener that handles millions of redirects per day.",
+          "actual": "Design a URL shortener that handles millions of redirects per day.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Amazon",
+          "actual": "Amazon",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 2,
+      "fatal_error": false,
+      "latency_ms": 1628.1399999861605,
+      "prompt_tokens": 333,
+      "completion_tokens": 54,
+      "total_tokens": 387
+    },
+    {
+      "id": "intern-enum",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Reverse a linked list in place.",
+        "company": "Stripe",
+        "role": "Software Engineering Intern",
+        "role_level": "intern"
+      },
+      "extracted": [
+        {
+          "question": "Reverse a linked list in place.",
+          "company": "Stripe",
+          "role": "Software Engineering Intern",
+          "role_level": "intern",
+          "evidence_url": "https://example.com/posts/5",
+          "_source_url": "https://example.com/posts/5"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Reverse a linked list in place.",
+          "actual": "Reverse a linked list in place.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Stripe",
+          "actual": "Stripe",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": "Software Engineering Intern",
+          "actual": "Software Engineering Intern",
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": "intern",
+          "actual": "intern",
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 1611.3362080068327,
+      "prompt_tokens": 335,
+      "completion_tokens": 58,
+      "total_tokens": 393
+    },
+    {
+      "id": "staff-enum",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "How would you design a multi-region active-active database architecture?",
+        "company": "Netflix",
+        "role_level": "staff"
+      },
+      "extracted": [
+        {
+          "question": "How would you design a multi-region active-active database architecture?",
+          "company": "Netflix",
+          "role": "staff engineer",
+          "role_level": "staff",
+          "evidence_url": "https://example.com/posts/6",
+          "_source_url": "https://example.com/posts/6"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "How would you design a multi-region active-active database architecture?",
+          "actual": "How would you design a multi-region active-active database architecture?",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Netflix",
+          "actual": "Netflix",
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": "staff",
+          "actual": "staff",
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 1775.321749970317,
+      "prompt_tokens": 336,
+      "completion_tokens": 62,
+      "total_tokens": 398
+    },
+    {
+      "id": "topic-tags",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Explain how TCP congestion control works.",
+        "company": "Cloudflare",
+        "role": "Systems Engineer",
+        "topics": [
+          "networking",
+          "tcp"
+        ],
+        "role_level": null
+      },
+      "extracted": [
+        {
+          "question": "Explain how TCP congestion control works.",
+          "company": "Cloudflare",
+          "role": "Systems Engineer",
+          "topics": [
+            "networking",
+            "tcp"
+          ],
+          "evidence_url": "https://example.com/posts/7",
+          "_source_url": "https://example.com/posts/7"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Explain how TCP congestion control works.",
+          "actual": "Explain how TCP congestion control works.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Cloudflare",
+          "actual": "Cloudflare",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": "Systems Engineer",
+          "actual": "Systems Engineer",
+          "correct": true
+        },
+        {
+          "field": "topics",
+          "expected": [
+            "networking",
+            "tcp"
+          ],
+          "actual": [
+            "networking",
+            "tcp"
+          ],
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 1,
+      "fatal_error": false,
+      "latency_ms": 1533.5489169810899,
+      "prompt_tokens": 342,
+      "completion_tokens": 61,
+      "total_tokens": 403
+    },
+    {
+      "id": "long-body",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Design a metrics ingestion pipeline that can handle one million data points per second.",
+        "company": "Datadog",
+        "role": "Senior Software Engineer",
+        "role_level": "senior"
+      },
+      "extracted": [
+        {
+          "question": "Design a metrics ingestion pipeline that can handle one million data points per second.",
+          "company": "Datadog",
+          "role": "Senior Software Engineer",
+          "role_level": "senior",
+          "topics": [
+            "system design"
+          ],
+          "evidence_url": "https://example.com/posts/8",
+          "_source_url": "https://example.com/posts/8"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Design a metrics ingestion pipeline that can handle one million data points per second.",
+          "actual": "Design a metrics ingestion pipeline that can handle one million data points per second.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Datadog",
+          "actual": "Datadog",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": "Senior Software Engineer",
+          "actual": "Senior Software Engineer",
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": "senior",
+          "actual": "senior",
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 2256.926374975592,
+      "prompt_tokens": 453,
+      "completion_tokens": 76,
+      "total_tokens": 529
+    },
+    {
+      "id": "unicode-whitespace",
+      "passed": true,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Design a notification service for 10 million users.",
+        "company": "Mercari",
+        "role": null,
+        "role_level": null
+      },
+      "extracted": [
+        {
+          "question": "Design a   notification service for 10 million users.",
+          "company": "Mercari",
+          "evidence_url": "https://example.com/posts/9",
+          "_source_url": "https://example.com/posts/9"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Design a notification service for 10 million users.",
+          "actual": "Design a   notification service for 10 million users.",
+          "correct": true
+        },
+        {
+          "field": "company",
+          "expected": "Mercari",
+          "actual": "Mercari",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 2,
+      "fatal_error": false,
+      "latency_ms": 1250.5392500315793,
+      "prompt_tokens": 336,
+      "completion_tokens": 41,
+      "total_tokens": 377
+    },
+    {
+      "id": "empty-body",
+      "passed": false,
+      "expect_no_row": true,
+      "expected": {},
+      "extracted": [
+        {
+          "question": "One interview question mined from a community post.",
+          "evidence_url": "https://example.com/posts/10",
+          "_source_url": "https://example.com/posts/10"
+        }
+      ],
+      "errors": [],
+      "fields": [],
+      "required": {
+        "present": 0,
+        "total": 0
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 1385.376250022091,
+      "prompt_tokens": 319,
+      "completion_tokens": 31,
+      "total_tokens": 350
+    },
+    {
+      "id": "no-question-rant",
+      "passed": false,
+      "expect_no_row": true,
+      "expected": {},
+      "extracted": [
+        {
+          "question": "What this is: One interview question mined from a community post.",
+          "company": "Ramp",
+          "evidence_url": "https://example.com/posts/11",
+          "_source_url": "https://example.com/posts/11"
+        }
+      ],
+      "errors": [],
+      "fields": [],
+      "required": {
+        "present": 0,
+        "total": 0
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 0,
+      "fatal_error": false,
+      "latency_ms": 1305.0757919554599,
+      "prompt_tokens": 342,
+      "completion_tokens": 42,
+      "total_tokens": 384
+    },
+    {
+      "id": "level-not-stated",
+      "passed": false,
+      "expect_no_row": false,
+      "expected": {
+        "question": "Implement a tokenizer from scratch.",
+        "company": "OpenAI",
+        "role": null,
+        "role_level": null
+      },
+      "extracted": [
+        {
+          "question": "My friend at OpenAI said their team asks candidates to implement a tokenizer from scratch.",
+          "company": "OpenAI",
+          "evidence_url": "https://example.com/posts/12",
+          "_source_url": "https://example.com/posts/12"
+        }
+      ],
+      "errors": [],
+      "fields": [
+        {
+          "field": "question",
+          "expected": "Implement a tokenizer from scratch.",
+          "actual": "My friend at OpenAI said their team asks candidates to implement a tokenizer from scratch.",
+          "correct": false
+        },
+        {
+          "field": "company",
+          "expected": "OpenAI",
+          "actual": "OpenAI",
+          "correct": true
+        },
+        {
+          "field": "role",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        {
+          "field": "role_level",
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      ],
+      "required": {
+        "present": 1,
+        "total": 1
+      },
+      "hallucinated": 0,
+      "hallucination_opportunities": 2,
+      "fatal_error": false,
+      "latency_ms": 1481.3388339825906,
+      "prompt_tokens": 339,
+      "completion_tokens": 47,
+      "total_tokens": 386
+    }
+  ]
+}

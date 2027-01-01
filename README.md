@@ -159,6 +159,26 @@ run 2 costs the same as run 1. A replay path that would avoid re-exploring a pag
 was designed and then removed on purpose; it is **not built**. That is the main
 piece of future work.
 
+## Tests and evals
+
+Static tests cover every module without Chrome, network, or an LLM:
+
+```bash
+uv run pytest
+```
+
+The extraction eval measures correctness, latency, tokens, and optional cost
+against a small golden dataset:
+
+```bash
+uv run python -m evals.extraction --mode replay   # offline, deterministic
+uv run python -m evals.extraction --mode live     # configured LLM_EXTRACT_* model
+uv run python -m evals.extraction --mode record --write-baseline
+```
+
+See [`evals/README.md`](./evals/README.md) for the dataset format, metrics, and
+how to refresh the checked-in fixtures/baseline.
+
 ## License
 
 MIT

@@ -16,7 +16,7 @@ from typing import Any, Protocol
 
 from openai import OpenAI
 
-from .config import llm_config
+from .config import LLMConfig, llm_config
 from .fetcher import Page, inspect, scroll_once
 from .models import Item, Source
 
@@ -73,13 +73,8 @@ finish with an empty items list and a short explanation in `extras` of the first
 """
 
 
-def _client() -> OpenAI:
-    cfg = llm_config("scrape")
+def _client(cfg: LLMConfig) -> OpenAI:
     return OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
-
-
-def _model() -> str:
-    return llm_config("scrape").model
 
 
 TOOLS = [
@@ -225,10 +220,22 @@ def _run_tool(name: str, args: dict[str, Any], page: Page) -> tuple[str, ReadRes
     return f"ERROR: unknown tool {name!r}", None
 
 
-def read(page: Page, source: Source, count_cap: int) -> ReadResult:
-    """Explore `page` and return up to `count_cap` items."""
-    client = _client()
-    model = _model()
+def read(
+    page: Page,
+    source: Source,
+    count_cap: int,
+    *,
+    client: Any | None = None,
+    llm_cfg: LLMConfig | None = None,
+) -> ReadResult:
+    """Explore `page` and return up to `count_cap` items.
+
+    ``client`` / ``llm_cfg`` are optional injection seams for tests. By default
+    the configured scrape LLM is used, exactly as before.
+    """
+    cfg = llm_cfg or llm_config("scrape")
+    client = client or _client(cfg)
+    model = cfg.model
 
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},

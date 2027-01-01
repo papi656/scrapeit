@@ -82,6 +82,12 @@ sends one request per source; `SINK_MODE=item` sends one per row.
 **Debug a failing source.** Read `runs/<slug>__<timestamp>.json` — it has the
 error, turn count, token count, and wall time. Raw payloads live in `_staging/`.
 
+**Run tests.** `uv run pytest` — static, no network/Chrome/LLM.
+
+**Run an eval.** `uv run python -m evals.extraction --mode replay` (offline) or
+`--mode live` (configured `LLM_EXTRACT_*` model). See `evals/README.md`.
+Never make the static test suite depend on a live LLM or browser.
+
 ## Future work
 
 `todo.md` holds the design notes for everything not built, including the
