@@ -10,7 +10,7 @@ dependencies = [
     # Drives the user's already-logged-in Chrome over CDP. Pinned exactly: we use
     # near-internal APIs (admin.ensure_daemon, the js/new_tab helpers), so a patch
     # release could change behaviour underneath us.
-    "browser-harness==0.1.6",
+    "browser-harness==0.1.16",
     # Stage 2 (scrape) and stage 3 (extract) both speak the OpenAI-compatible API.
     "openai>=1.40.0",
     # sources.yaml + data_model.yaml
