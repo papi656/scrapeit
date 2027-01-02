@@ -211,6 +211,54 @@ def test_finish_drops_invalid_items_and_applies_cap(make_fake_client, monkeypatc
     assert "item 1 dropped" in result.errors[1]
 
 
+def test_read_records_trace_of_inspect_scroll_and_failed_inspect(make_fake_client, monkeypatch):
+    def fake_inspect(expr):
+        if expr == "boom":
+            raise RuntimeError("probe failed")
+        return inspect_result(expr)
+
+    monkeypatch.setattr(reader, "inspect", fake_inspect)
+    monkeypatch.setattr(reader, "scroll_once", lambda p: "scrolled down 1200px; 2 scrolls remaining")
+    client = make_fake_client(
+        [
+            fake_response(tool_calls=[fake_tool_call("inspect", {"js_expr": "1+1"}, "c1")]),
+            fake_response(tool_calls=[fake_tool_call("inspect", {"js_expr": "boom"}, "c2")]),
+            fake_response(tool_calls=[fake_tool_call("scroll", {}, "c3")]),
+            fake_response(
+                tool_calls=[finish_call([{"title": "Post", "url": "https://example.com/p"}])]
+            ),
+        ]
+    )
+
+    result = reader.read(page(), source(), 10, client=client, llm_cfg=llm_cfg("scrape"))
+
+    assert [step.op for step in result.trace.steps] == ["inspect", "inspect", "scroll"]
+    assert result.trace.steps[0].expr == "1+1"
+    assert result.trace.steps[0].result == 2
+    assert result.trace.steps[0].ok is True
+    assert result.trace.steps[1].expr == "boom"
+    assert result.trace.steps[1].ok is False
+    assert result.trace.steps[2].result is None
+
+
+def test_read_hint_is_appended_to_seed(make_fake_client, monkeypatch):
+    monkeypatch.setattr(reader, "inspect", inspect_result)
+    client = make_fake_client([fake_response(tool_calls=[finish_call([])])])
+
+    reader.read(
+        page(),
+        source(),
+        10,
+        hint="RESCUE CONTEXT",
+        client=client,
+        llm_cfg=llm_cfg("scrape"),
+    )
+
+    seed = client.completions.calls[0]["messages"][1]["content"]
+    assert seed.endswith("RESCUE CONTEXT")
+    assert "Find the content items" in seed
+
+
 def test_tool_result_truncates_large_output(make_fake_client, monkeypatch):
     def huge_inspect(expr):
         if "document.body.innerText" in expr:

@@ -3,9 +3,9 @@
 `read(page, source, count_cap)` returns Items. One implementation: an LLM
 tool-calling loop that explores the page and extracts the content items.
 
-A deterministic replay path -- learn a page once, re-read it without an LLM --
-was designed and then deliberately removed. It is not built, and run 2 currently
-costs the same as run 1.
+Every exploration also records a :class:`~scrapeit.trace.Trace` of the steps it
+took, attached to the result. :mod:`scrapeit.replay` mines that trace for a
+recipe so later runs can skip the LLM entirely.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from openai import OpenAI
 from .config import LLMConfig, llm_config
 from .fetcher import Page, inspect, scroll_once
 from .models import Item, Source
+from .trace import Trace
 
 # Bounded so a confused model cannot spend unbounded money. This budget is
 # also the metric (spec: Metrics).
@@ -38,6 +39,7 @@ class ReadResult:
     llm_calls: int
     tokens: int
     errors: list[str] = field(default_factory=list)
+    trace: Trace = field(default_factory=Trace)
 
 
 class Reader(Protocol):
@@ -72,6 +74,10 @@ Rules for `items` - each item is an object with these fields:
 
 When you are confident, call finish. If you cannot identify the items, still call
 finish with an empty items list and a short explanation in `extras` of the first item.
+
+If one inspect call can return the complete item objects as a JSON array (each
+with at least title and url), do that as a last check before finish -- it lets
+later runs replay the page without you.
 """
 
 
@@ -145,7 +151,7 @@ TOOLS = [
 ]
 
 
-def _seed(source: Source, page: Page, count_cap: int) -> str:
+def _seed(source: Source, page: Page, count_cap: int, hint: str | None = None) -> str:
     """Give the model a cheap first look so it does not spend turns orienting."""
 
     def safe(expr: str, default: Any = "") -> Any:
@@ -162,7 +168,7 @@ def _seed(source: Source, page: Page, count_cap: int) -> str:
         "articleish:document.querySelectorAll('article,[role=article]').length})",
         "{}",
     )
-    return (
+    seed = (
         f"SOURCE: {source.id}\n"
         f"URL: {page.url}\n"
         f"TITLE: {page.title}\n"
@@ -171,6 +177,9 @@ def _seed(source: Source, page: Page, count_cap: int) -> str:
         f"PAGE TEXT (first {SEED_TEXT_CHAR_CAP} chars):\n{text}\n\n"
         "Find the content items. Test the DOM with inspect, then call finish."
     )
+    if hint:
+        seed += f"\n\n{hint}"
+    return seed
 
 
 def _render(value: Any) -> str:
@@ -183,19 +192,33 @@ def _render(value: Any) -> str:
     return out
 
 
-def _run_tool(name: str, args: dict[str, Any], page: Page) -> tuple[str, ReadResult | None]:
+def _run_tool(
+    name: str,
+    args: dict[str, Any],
+    page: Page,
+    trace: Trace | None = None,
+) -> tuple[str, ReadResult | None]:
     """Execute one tool call. Returns (result_text, final_result_or_None)."""
     if name == "inspect":
+        expr = args.get("js_expr", "")
         try:
-            return _render(inspect(args.get("js_expr", ""))), None
+            value = inspect(expr)
         except Exception as exc:
+            if trace is not None:
+                trace.inspect(str(expr), ok=False)
             return f"ERROR: {type(exc).__name__}: {exc}", None
+        if trace is not None:
+            trace.inspect(str(expr), value)
+        return _render(value), None
 
     if name == "scroll":
         try:
-            return scroll_once(page), None
+            message = scroll_once(page)
         except Exception as exc:
             return f"ERROR: {type(exc).__name__}: {exc}", None
+        if trace is not None and str(message).startswith("scrolled down"):
+            trace.scroll()
+        return message, None
 
     if name == "finish":
         raw_items = args.get("items") or []
@@ -234,21 +257,24 @@ def read(
     source: Source,
     count_cap: int,
     *,
+    hint: str | None = None,
     client: Any | None = None,
     llm_cfg: LLMConfig | None = None,
 ) -> ReadResult:
     """Explore `page` and return up to `count_cap` items.
 
     ``client`` / ``llm_cfg`` are optional injection seams for tests. By default
-    the configured scrape LLM is used, exactly as before.
+    the configured scrape LLM is used, exactly as before. ``hint`` is extra
+    context appended to the seed, used when the LLM is rescuing a failed replay.
     """
     cfg = llm_cfg or llm_config("scrape")
     client = client or _client(cfg)
     model = cfg.model
+    trace = Trace()
 
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": _seed(source, page, count_cap)},
+        {"role": "user", "content": _seed(source, page, count_cap, hint)},
     ]
 
     turns = llm_calls = tokens = 0
@@ -296,7 +322,7 @@ def read(
                 )
                 continue
 
-            text, final = _run_tool(call.function.name, args, page)
+            text, final = _run_tool(call.function.name, args, page, trace)
             messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
 
             if final is not None:
@@ -304,6 +330,7 @@ def read(
                 final.llm_calls = llm_calls
                 final.tokens = tokens
                 final.items = final.items[:count_cap]
+                final.trace = trace
                 return final
 
     raise ReadError(

@@ -29,6 +29,7 @@ def run_source(
     *,
     do_extract: bool = True,
     do_post: bool = True,
+    use_replay: bool = True,
 ) -> RunRecord:
     """Scrape one source. Never raises - failures land in the record."""
     record = RunRecord(
@@ -52,7 +53,11 @@ def run_source(
     page = None
     try:
         page = open_page(url)
-        result = _read(page, source, count_cap)
+        outcome = _read(page, source, sort, count_cap, use_replay)
+        page = outcome.page
+        result = outcome.result
+        record.mode = outcome.mode
+        record.recipe_written = outcome.recipe_written
 
         write_staging(source, sort, result)
         record.items_returned = len(result.items)
@@ -98,11 +103,16 @@ def run_source(
     return record
 
 
-def _read(page, source: Source, count_cap: int):
-    """The scrape stage, isolated so it can be swapped out."""
-    from . import reader as reader_module
+def _read(page, source: Source, sort: str, count_cap: int, use_replay: bool = True):
+    """The scrape stage, isolated so it can be swapped out.
 
-    return reader_module.read(page, source, count_cap)
+    Delegates to :func:`scrapeit.replay.read_stage`: replay a learned recipe
+    when one exists, fall back to the LLM on failure, and learn a recipe from
+    any successful exploration.
+    """
+    from . import replay as replay_module
+
+    return replay_module.read_stage(page, source, sort, count_cap, use_replay=use_replay)
 
 
 def run_all(
@@ -113,6 +123,7 @@ def run_all(
     *,
     do_extract: bool = True,
     do_post: bool = True,
+    use_replay: bool = True,
 ) -> list[RunRecord]:
     """Run every source. One failure must not cost the run."""
     sources = load_sources(sources_path)
@@ -125,7 +136,13 @@ def run_all(
     records: list[RunRecord] = []
     for source in sources:
         record = run_source(
-            source, sort, count_cap, data_model, do_extract=do_extract, do_post=do_post
+            source,
+            sort,
+            count_cap,
+            data_model,
+            do_extract=do_extract,
+            do_post=do_post,
+            use_replay=use_replay,
         )
         write_run_record(record)
         records.append(record)
@@ -133,6 +150,6 @@ def run_all(
         print(
             f"[{record.source_id}] {status} - {record.items_returned} items, "
             f"{record.items_extracted} extracted, {record.turns} turns, "
-            f"{record.wall_seconds}s"
+            f"{record.wall_seconds}s ({record.mode})"
         )
     return records

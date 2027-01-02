@@ -20,13 +20,20 @@ If a task is "change what comes out" — that is `data_model.yaml`.
 If a task is "use a different model / POST somewhere else" — that is `.env`.
 Only touch `scrapeit/*.py` when the user wants a new *behaviour*, not new config.
 
+`recipes/` is generated state learned from run traces (like `_staging/`), not a
+configuration surface. Do not ask users to hand-write it.
+
 ## Pipeline
 
 ```
 runner.run_all
   └─ per source (sequential, failure-isolated)
        fetcher.open_page(url)            # CDP into the user's logged-in Chrome
-       reader.read(page, source, cap)    # LLM #1: explore, return items
+       replay.read_stage(...)            # recipe hit  -> deterministic replay, 0 LLM
+         │                                 no recipe   -> reader.read(...) + learn
+         │                                 replay fails -> reload, LLM rescue + relearn
+         ├─ recipe.replay(...)           # scrolls + one inspect expression
+         └─ reader.read(...)             # LLM #1: explore, record trace, return items
        sink.write_staging(...)           # raw items  -> _staging/
        extract.extract(items, model)     # LLM #2: fill data_model.yaml
        sink.write_extracted(...)         # rows       -> _staging/
@@ -43,7 +50,10 @@ Module responsibilities:
 | `sources.py` | loading/validating `sources.yaml` | fetch anything |
 | `datamodel.py` | loading `data_model.yaml`, building the extraction prompt, validating rows | call an LLM |
 | `fetcher.py` | CDP + scrolling | contain any LLM call |
-| `reader.py` | LLM #1 exploration | touch Chrome except through `fetcher` |
+| `reader.py` | LLM #1 exploration, recording the trace | touch Chrome except through `fetcher` |
+| `trace.py` | `Step`/`Trace` of browse operations | inspect the browser or call an LLM |
+| `recipe.py` | deriving/storing recipes from traces | call an LLM or invent selectors |
+| `replay.py` | deterministic replay, validation, LLM rescue, learning | hide a replay failure |
 | `extract.py` | LLM #2 field filling | fetch or scrape |
 | `sink.py` | staging files, run records, the POST | parse HTML |
 | `runner.py` | orchestration + per-source error isolation | contain prompt text |
@@ -59,8 +69,12 @@ Module responsibilities:
 5. **Never retry a 4xx** other than 429 — the payload is wrong, not the network.
    `sink.PermanentPostError` exists for exactly this; do not swallow it.
 6. **Never commit `.env`.** It is gitignored; keep it that way.
-7. **No caching or learning exists yet.** Every run re-explores with LLM #1. Do
-   not imply otherwise in docs or commit messages.
+7. **Recipes are learned from traces, never invented.** A recipe is only saved
+   when the recorded inspect output actually reproduced the finished items. On
+   replay, structure validation (>= `min_count` groups, required fields on a
+   majority) decides; never gate on item counts, which change daily. A replay
+   failure is never silent: it falls back to the LLM and is visible in the run
+   record's `mode` (`replay` / `rescue` / `explore`).
 
 ## Common tasks
 
@@ -80,7 +94,9 @@ generated from it by `datamodel.DataModel.prompt_block()`; validation comes from
 sends one request per source; `SINK_MODE=item` sends one per row.
 
 **Debug a failing source.** Read `runs/<slug>__<timestamp>.json` — it has the
-error, turn count, token count, and wall time. Raw payloads live in `_staging/`.
+error, mode (`replay`/`rescue`/`explore`), turn count, token count, and wall
+time. Raw payloads live in `_staging/`; learned recipes live in `recipes/`.
+To force exploration and refresh a recipe, run with `--no-replay`.
 
 **Run tests.** `uv run pytest` — static, no network/Chrome/LLM.
 
@@ -90,9 +106,10 @@ Never make the static test suite depend on a live LLM or browser.
 
 ## Future work
 
-`todo.md` holds the design notes for everything not built, including the
-deterministic replay path in full. It is **gitignored** — local only, and
-deliberately not linked from `README.md`.
+`todo.md` holds the design notes for everything not built. It is **gitignored** —
+local only, and deliberately not linked from `README.md`.
 
-The headline gap: there is no replay. Run 2 costs the same as run 1. `runner._read()`
-is a separate function specifically so a replay reader can slot in there later.
+Replay is built: a successful exploration is mined for a recipe (the scrolls and
+inspect expression that returned the items), saved in `recipes/`, and replayed
+without an LLM next time. If a replay fails, the LLM rescues that run and the
+recipe is re-learned.

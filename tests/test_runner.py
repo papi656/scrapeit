@@ -8,6 +8,7 @@ from scrapeit.datamodel import DataModel
 from scrapeit.fetcher import FetchError, Page
 from scrapeit.models import Item, RunRecord, Source
 from scrapeit.reader import ReadError, ReadResult
+from scrapeit.replay import StageOutcome
 
 
 def source(**overrides):
@@ -64,9 +65,14 @@ def patch_source_io(monkeypatch, *, read=None, extract=None, post=None, cfg=None
         events.append(("open_page", url))
         return Page(url=url, target_id="t")
 
+    def fake_read(page, src, sort, cap, use_replay=True):
+        if read is not None:
+            return read(page, src, sort, cap, use_replay)
+        return StageOutcome(result=read_result(), page=page, mode="explore")
+
     monkeypatch.setattr(runner, "open_page", fake_open_page)
     monkeypatch.setattr(runner, "close_page", lambda page: events.append(("close_page", page.target_id)))
-    monkeypatch.setattr(runner, "_read", read or (lambda page, src, cap: read_result()))
+    monkeypatch.setattr(runner, "_read", fake_read)
     monkeypatch.setattr(runner, "write_staging", lambda src, sort, result: events.append(("write_staging", src.id, sort)))
     monkeypatch.setattr(runner.extract_module, "extract", extract or (lambda items, model: extract_result()))
     monkeypatch.setattr(runner, "write_extracted", lambda src, sort, name, rows: events.append(("write_extracted", name, rows)))
@@ -100,6 +106,39 @@ def test_run_source_success(monkeypatch):
     ]
 
 
+def test_run_source_records_replay_mode_and_swapped_page(monkeypatch):
+    events = []
+    original = Page(url="https://example.com/latest", target_id="t")
+    fresh = Page(url="https://example.com/latest", target_id="fresh")
+
+    def fake_open(url):
+        events.append(("open_page", url))
+        return original
+
+    def fake_read(page, src, sort, cap, use_replay=True):
+        events.append(("read", sort, cap, use_replay))
+        return StageOutcome(result=read_result(), page=fresh, mode="replay", recipe_written=True)
+
+    monkeypatch.setattr(runner, "open_page", fake_open)
+    monkeypatch.setattr(runner, "close_page", lambda page: events.append(("close_page", page.target_id)))
+    monkeypatch.setattr(runner, "_read", fake_read)
+    monkeypatch.setattr(runner, "write_staging", lambda *a: events.append(("write_staging",)))
+    monkeypatch.setattr(runner.extract_module, "extract", lambda items, model: extract_result())
+    monkeypatch.setattr(runner, "write_extracted", lambda *a: None)
+    monkeypatch.setattr(runner, "sink_config", lambda: sink_cfg())
+    monkeypatch.setattr(runner, "post", lambda *a: (True, None))
+
+    record = runner.run_source(
+        source(), "latest", 10, DataModel("m", "", []), use_replay=True
+    )
+
+    assert record.mode == "replay"
+    assert record.recipe_written is True
+    assert ("read", "latest", 10, True) in events
+    assert ("close_page", "fresh") in events
+    assert ("close_page", "t") not in events
+
+
 def test_run_source_unsupported_sort(monkeypatch):
     events = patch_source_io(monkeypatch)
     record = runner.run_source(source(), "hottest", 10, None)
@@ -109,7 +148,12 @@ def test_run_source_unsupported_sort(monkeypatch):
 
 
 def test_run_source_zero_items_is_error(monkeypatch):
-    events = patch_source_io(monkeypatch, read=lambda p, s, c: read_result(items=[], turns=1, llm_calls=1, tokens=2))
+    events = patch_source_io(
+        monkeypatch,
+        read=lambda p, s, sort, c, r=True: StageOutcome(
+            result=read_result(items=[], turns=1, llm_calls=1, tokens=2), page=p, mode="explore"
+        ),
+    )
     record = runner.run_source(source(), "latest", 10, DataModel("m", "", []))
     assert "0 items extracted - possible login wall or unreadable structure" in record.error
     assert "extraction produced 0 rows" not in record.error
@@ -178,7 +222,7 @@ def test_run_source_fetch_error(monkeypatch):
 
 
 def test_run_source_read_error(monkeypatch):
-    def fake_read(page, src, cap):
+    def fake_read(page, src, sort, cap, use_replay=True):
         raise ReadError("too many turns")
 
     patch_source_io(monkeypatch, read=fake_read)
@@ -187,7 +231,7 @@ def test_run_source_read_error(monkeypatch):
 
 
 def test_run_source_unexpected_error_is_isolated(monkeypatch, capsys):
-    def fake_read(page, src, cap):
+    def fake_read(page, src, sort, cap, use_replay=True):
         raise ValueError("surprise")
 
     patch_source_io(monkeypatch, read=fake_read)
@@ -219,8 +263,9 @@ def test_run_all_runs_each_source_and_writes_records(monkeypatch, capsys):
     monkeypatch.setattr(runner, "load_data_model", lambda path: seen.append(("model", path)) or DataModel("m", "", []))
     monkeypatch.setattr(runner, "sink_config", lambda: sink_cfg())
 
-    def fake_run_source(src, sort, count, model, *, do_extract=True, do_post=True):
+    def fake_run_source(src, sort, count, model, *, do_extract=True, do_post=True, use_replay=True):
         seen.append(("run_source", src.id, sort, count, model.name, do_extract, do_post))
+        assert use_replay is True
         return records[len([s for s in seen if s[0] == "run_source"]) - 1]
 
     monkeypatch.setattr(runner, "run_source", fake_run_source)
@@ -237,7 +282,7 @@ def test_run_all_runs_each_source_and_writes_records(monkeypatch, capsys):
         ("run_source", "test:second", "latest", 5, "m", True, True),
     ]
     out = capsys.readouterr().out
-    assert "[test:source] OK - 1 items, 1 extracted, 2 turns, 1.0s" in out
+    assert "[test:source] OK - 1 items, 1 extracted, 2 turns, 1.0s (explore)" in out
     assert "[test:second] FAILED (boom)" in out
 
 

@@ -8,6 +8,7 @@ venv/
 # Local run buffers -- regenerable, never committed.
 _staging/
 runs/
+recipes/
 
 # Working notes, not part of the tool.
 todo.md
