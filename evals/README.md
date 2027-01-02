@@ -78,13 +78,13 @@ One JSON object per line:
 
 ## Current baseline
 
-Recorded with `openai/gpt-4o-mini` (via OpenRouter) against the repo's
+Recorded with `deepseek-v4.1-flash` (OpenCode Go) against the repo's
 `data_model.yaml` and the 12-case dataset, priced at $0.15/$0.60 per 1M tokens:
 
-- 9/12 cases pass (0.75), field accuracy 0.974, hallucination rate 0.0
-- mean latency ~1.66 s, total 4,788 tokens, estimated cost ~$0.0010
+- 11/12 cases pass (0.9167), field accuracy 1.000, hallucination rate 0.0
+- mean latency ~2.02 s, total 6,421 tokens, estimated cost ~$0.0018
 
-The three failing cases are intentional signals, not harness noise:
-`empty-body` and `no-question-rant` extract the data-model description as a
-`question`, and `level-not-stated` extracts a whole sentence instead of the
-question. They are the first candidates for prompt/extraction improvements.
+The one failing case, `no-question-rant`, is a real signal: the extractor still
+emits a row for a post that contains no question. Earlier runs with other
+models also leaked the data-model description into `question` on empty posts.
+Those are the first candidates for prompt/extraction improvements.

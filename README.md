@@ -71,6 +71,10 @@ LLM_SCRAPE_MODEL=gpt-4o-mini        # drives the browser
 LLM_EXTRACT_MODEL=gpt-4o            # blank fields fall back to the scrape values
 LLM_EXTRACT_API_KEY=
 
+# Optional: extra HTTP headers sent on every LLM request (JSON object).
+# Some providers require a routing/session header, e.g. OpenCode Go.
+# LLM_SCRAPE_HEADERS={"x-opencode-session": "scrapeit"}
+
 SINK_ENDPOINT_URL=https://your-api.example.com/questions
 SINK_AUTH_TOKEN=...
 ```

@@ -366,7 +366,11 @@ def main(argv: list[str] | None = None) -> int:
             cfg = llm_config("extract")
             from openai import OpenAI
 
-            inner_client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+            inner_client = OpenAI(
+                base_url=cfg.base_url,
+                api_key=cfg.api_key,
+                default_headers=cfg.headers or None,
+            )
 
         case_reports, metrics, recorded = run_eval(
             cases,

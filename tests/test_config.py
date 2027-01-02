@@ -99,3 +99,78 @@ def test_sink_config_rejects_malformed_values(monkeypatch, name, value, fragment
     with pytest.raises(ConfigError) as exc:
         sink_config()
     assert fragment in str(exc.value)
+
+
+def test_llm_config_parses_extra_headers(monkeypatch):
+    monkeypatch.setenv("LLM_SCRAPE_BASE_URL", "http://example.com/v1")
+    monkeypatch.setenv("LLM_SCRAPE_API_KEY", "k")
+    monkeypatch.setenv("LLM_SCRAPE_MODEL", "m")
+    monkeypatch.setenv(
+        "LLM_SCRAPE_HEADERS", '{"x-opencode-session": "scrapeit"}'
+    )
+    cfg = llm_config("scrape")
+    assert cfg.headers == {"x-opencode-session": "scrapeit"}
+
+
+def test_extract_inherits_scrape_headers_when_block_incomplete(monkeypatch):
+    monkeypatch.setenv("LLM_SCRAPE_BASE_URL", "http://example.com/v1")
+    monkeypatch.setenv("LLM_SCRAPE_API_KEY", "k")
+    monkeypatch.setenv("LLM_SCRAPE_MODEL", "m")
+    monkeypatch.setenv("LLM_SCRAPE_HEADERS", '{"x-test": "yes"}')
+    monkeypatch.setenv("LLM_EXTRACT_MODEL", "extract-model")
+    cfg = llm_config("extract")
+    assert cfg.headers == {"x-test": "yes"}
+    assert cfg.model == "extract-model"
+
+
+def test_extract_can_override_headers(monkeypatch):
+    monkeypatch.setenv("LLM_SCRAPE_BASE_URL", "http://example.com/v1")
+    monkeypatch.setenv("LLM_SCRAPE_API_KEY", "k")
+    monkeypatch.setenv("LLM_SCRAPE_MODEL", "m")
+    monkeypatch.setenv("LLM_SCRAPE_HEADERS", '{"x-test": "scrape"}')
+    monkeypatch.setenv("LLM_EXTRACT_MODEL", "extract-model")
+    monkeypatch.setenv("LLM_EXTRACT_HEADERS", '{"x-test": "extract"}')
+    cfg = llm_config("extract")
+    assert cfg.headers == {"x-test": "extract"}
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["not json", "[]", '"string"', '{"": "x"}', '{"x": 1}'],
+)
+def test_llm_config_rejects_malformed_headers(monkeypatch, raw):
+    monkeypatch.setenv("LLM_SCRAPE_BASE_URL", "http://example.com/v1")
+    monkeypatch.setenv("LLM_SCRAPE_API_KEY", "k")
+    monkeypatch.setenv("LLM_SCRAPE_MODEL", "m")
+    monkeypatch.setenv("LLM_SCRAPE_HEADERS", raw)
+    with pytest.raises(ConfigError, match="LLM_SCRAPE_HEADERS"):
+        llm_config("scrape")
+
+
+def test_scrape_and_extract_clients_pass_default_headers(monkeypatch):
+    from scrapeit import extract as extract_mod
+    from scrapeit import reader as reader_mod
+    from scrapeit.config import LLMConfig
+
+    captured = {}
+
+    def fake_openai(**kwargs):
+        captured.update(kwargs)
+        return object()
+
+    cfg = LLMConfig(
+        "extract",
+        "https://opencode.ai/inference/go/openai/v1",
+        "k",
+        "deepseek-v4.1-flash",
+        {"x-opencode-session": "scrapeit"},
+    )
+    monkeypatch.setattr(extract_mod, "OpenAI", fake_openai)
+    extract_mod._client(cfg)
+    assert captured["default_headers"] == {"x-opencode-session": "scrapeit"}
+    assert captured["base_url"] == "https://opencode.ai/inference/go/openai/v1"
+
+    captured.clear()
+    monkeypatch.setattr(reader_mod, "OpenAI", fake_openai)
+    reader_mod._client(cfg)
+    assert captured["default_headers"] == {"x-opencode-session": "scrapeit"}

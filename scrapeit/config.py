@@ -13,8 +13,9 @@ Nothing else needs editing to repoint the tool.
 
 from __future__ import annotations
 
+import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
 
@@ -36,6 +37,7 @@ class LLMConfig:
     base_url: str
     api_key: str
     model: str
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -55,22 +57,44 @@ def _env(name: str, default: str = "") -> str:
     return (os.environ.get(name) or default).strip()
 
 
+def _parse_headers(raw: str, env_name: str) -> dict[str, str]:
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ConfigError(f"{env_name} must be a JSON object: {exc}") from None
+    if not isinstance(parsed, dict):
+        raise ConfigError(f"{env_name} must be a JSON object")
+    headers: dict[str, str] = {}
+    for name, value in parsed.items():
+        if not isinstance(name, str) or not name.strip() or not isinstance(value, str):
+            raise ConfigError(f"{env_name} keys and values must be non-empty strings")
+        headers[name.strip()] = value
+    return headers
+
+
 def llm_config(role: str) -> LLMConfig:
     """Resolve an LLM role (``"scrape"`` or ``"extract"``) from the environment.
 
     ``LLM_EXTRACT_*`` falls back field-by-field to ``LLM_SCRAPE_*`` so a
-    single-provider setup only has to fill one block.
+    single-provider setup only has to fill one block. ``*_HEADERS`` is an
+    optional JSON object of extra HTTP headers sent on every request.
     """
     prefix = f"LLM_{role.upper()}_"
     base_url = _env(prefix + "BASE_URL")
     api_key = _env(prefix + "API_KEY")
     model = _env(prefix + "MODEL")
+    headers_raw = _env(prefix + "HEADERS")
+    headers = _parse_headers(headers_raw, prefix + "HEADERS")
 
     if role != "scrape" and not (base_url and api_key and model):
         fallback = llm_config("scrape")
         base_url = base_url or fallback.base_url
         api_key = api_key or fallback.api_key
         model = model or fallback.model
+        if not headers_raw:
+            headers = dict(fallback.headers)
 
     missing = [
         name
@@ -86,7 +110,13 @@ def llm_config(role: str) -> LLMConfig:
             "missing environment: " + ", ".join(missing) + " (see .env.example)"
         )
 
-    return LLMConfig(role=role, base_url=base_url.rstrip("/"), api_key=api_key, model=model)
+    return LLMConfig(
+        role=role,
+        base_url=base_url.rstrip("/"),
+        api_key=api_key,
+        model=model,
+        headers=headers,
+    )
 
 
 def sink_config() -> SinkConfig:

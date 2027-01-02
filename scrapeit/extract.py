@@ -42,7 +42,11 @@ class ExtractResult:
 
 
 def _client(cfg: LLMConfig) -> OpenAI:
-    return OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+    return OpenAI(
+        base_url=cfg.base_url,
+        api_key=cfg.api_key,
+        default_headers=cfg.headers or None,
+    )
 
 
 def _item_prompt(model: DataModel, item: Item) -> str:

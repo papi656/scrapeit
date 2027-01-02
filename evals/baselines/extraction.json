@@ -1,8 +1,8 @@
 {
   "kind": "extraction_eval",
   "mode": "record",
-  "generated_at": "2027-01-01T03:05:12.413781+00:00",
-  "model": "openai/gpt-4o-mini",
+  "generated_at": "2027-01-02T09:16:32.087706+00:00",
+  "model": "deepseek-v4.1-flash",
   "dataset": "evals/data/extraction.jsonl",
   "dataset_hash": "e6db739f7f712445a8a2d87d57e62fcada36a0ff9885be42895380c530884695",
   "data_model": "data_model.yaml",
@@ -14,24 +14,24 @@
   },
   "metrics": {
     "cases": 12,
-    "passed_cases": 9,
-    "case_pass_rate": 0.75,
-    "field_correct": 38,
+    "passed_cases": 11,
+    "case_pass_rate": 0.9166666666666666,
+    "field_correct": 39,
     "field_total": 39,
-    "field_accuracy": 0.9743589743589743,
+    "field_accuracy": 1.0,
     "required_present": 10,
     "required_total": 10,
     "required_field_pass_rate": 1.0,
     "hallucinated_fields": 0,
     "hallucination_opportunities": 10,
     "hallucination_rate": 0.0,
-    "mean_latency_ms": 1658.6185243310563,
-    "p50_latency_ms": 1572.4425624939613,
-    "p95_latency_ms": 2347.7001660503447,
-    "prompt_tokens": 4155,
-    "completion_tokens": 633,
-    "total_tokens": 4788,
-    "estimated_cost_usd": 0.0010030500000000001
+    "mean_latency_ms": 2022.6755521822877,
+    "p50_latency_ms": 1874.9053130159155,
+    "p95_latency_ms": 3660.309416009113,
+    "prompt_tokens": 4477,
+    "completion_tokens": 1944,
+    "total_tokens": 6421,
+    "estimated_cost_usd": 0.0018379499999999999
   },
   "cases": [
     {
@@ -50,6 +50,11 @@
           "company": "Meta",
           "role": "Backend Engineer",
           "role_level": "senior",
+          "topics": [
+            "system design",
+            "rate limiting",
+            "distributed systems"
+          ],
           "evidence_url": "https://example.com/posts/1",
           "_source_url": "https://example.com/posts/1"
         }
@@ -88,10 +93,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 2347.7001660503447,
-      "prompt_tokens": 344,
-      "completion_tokens": 63,
-      "total_tokens": 407
+      "latency_ms": 1451.9264589762315,
+      "prompt_tokens": 372,
+      "completion_tokens": 72,
+      "total_tokens": 444
     },
     {
       "id": "natural-prose",
@@ -106,8 +111,12 @@
         {
           "question": "Given a binary tree, return its level order traversal.",
           "company": "Google",
-          "role": "software engineer",
+          "role": "new grad software engineer",
           "role_level": "new_grad",
+          "topics": [
+            "binary tree",
+            "level order traversal"
+          ],
           "evidence_url": "https://example.com/posts/2",
           "_source_url": "https://example.com/posts/2"
         }
@@ -140,10 +149,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1865.2475830167532,
-      "prompt_tokens": 343,
-      "completion_tokens": 62,
-      "total_tokens": 405
+      "latency_ms": 2571.0265000816435,
+      "prompt_tokens": 369,
+      "completion_tokens": 247,
+      "total_tokens": 616
     },
     {
       "id": "missing-optionals",
@@ -158,6 +167,11 @@
       "extracted": [
         {
           "question": "Implement an LRU cache with O(1) get and put.",
+          "topics": [
+            "data structures",
+            "LRU cache",
+            "algorithms"
+          ],
           "evidence_url": "https://example.com/posts/3",
           "_source_url": "https://example.com/posts/3"
         }
@@ -196,10 +210,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 3,
       "fatal_error": false,
-      "latency_ms": 1462.8711669938639,
-      "prompt_tokens": 333,
-      "completion_tokens": 36,
-      "total_tokens": 369
+      "latency_ms": 1656.2172080157325,
+      "prompt_tokens": 359,
+      "completion_tokens": 110,
+      "total_tokens": 469
     },
     {
       "id": "company-only",
@@ -216,7 +230,9 @@
           "question": "Design a URL shortener that handles millions of redirects per day.",
           "company": "Amazon",
           "topics": [
-            "system design"
+            "system design",
+            "url shortener",
+            "scalability"
           ],
           "evidence_url": "https://example.com/posts/4",
           "_source_url": "https://example.com/posts/4"
@@ -256,10 +272,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 1628.1399999861605,
-      "prompt_tokens": 333,
-      "completion_tokens": 54,
-      "total_tokens": 387
+      "latency_ms": 1593.0106251034886,
+      "prompt_tokens": 360,
+      "completion_tokens": 98,
+      "total_tokens": 458
     },
     {
       "id": "intern-enum",
@@ -277,6 +293,11 @@
           "company": "Stripe",
           "role": "Software Engineering Intern",
           "role_level": "intern",
+          "topics": [
+            "linked lists",
+            "algorithms",
+            "data structures"
+          ],
           "evidence_url": "https://example.com/posts/5",
           "_source_url": "https://example.com/posts/5"
         }
@@ -315,10 +336,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1611.3362080068327,
-      "prompt_tokens": 335,
-      "completion_tokens": 58,
-      "total_tokens": 393
+      "latency_ms": 1953.497541951947,
+      "prompt_tokens": 363,
+      "completion_tokens": 113,
+      "total_tokens": 476
     },
     {
       "id": "staff-enum",
@@ -333,8 +354,12 @@
         {
           "question": "How would you design a multi-region active-active database architecture?",
           "company": "Netflix",
-          "role": "staff engineer",
           "role_level": "staff",
+          "topics": [
+            "system design",
+            "databases",
+            "distributed systems"
+          ],
           "evidence_url": "https://example.com/posts/6",
           "_source_url": "https://example.com/posts/6"
         }
@@ -367,10 +392,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1775.321749970317,
-      "prompt_tokens": 336,
-      "completion_tokens": 62,
-      "total_tokens": 398
+      "latency_ms": 2595.2785830013454,
+      "prompt_tokens": 363,
+      "completion_tokens": 274,
+      "total_tokens": 637
     },
     {
       "id": "topic-tags",
@@ -445,10 +470,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 1,
       "fatal_error": false,
-      "latency_ms": 1533.5489169810899,
-      "prompt_tokens": 342,
-      "completion_tokens": 61,
-      "total_tokens": 403
+      "latency_ms": 1149.3483339436352,
+      "prompt_tokens": 369,
+      "completion_tokens": 53,
+      "total_tokens": 422
     },
     {
       "id": "long-body",
@@ -467,7 +492,9 @@
           "role": "Senior Software Engineer",
           "role_level": "senior",
           "topics": [
-            "system design"
+            "system design",
+            "data pipelines",
+            "metrics ingestion"
           ],
           "evidence_url": "https://example.com/posts/8",
           "_source_url": "https://example.com/posts/8"
@@ -507,10 +534,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 2256.926374975592,
-      "prompt_tokens": 453,
-      "completion_tokens": 76,
-      "total_tokens": 529
+      "latency_ms": 1796.313084079884,
+      "prompt_tokens": 480,
+      "completion_tokens": 153,
+      "total_tokens": 633
     },
     {
       "id": "unicode-whitespace",
@@ -524,8 +551,13 @@
       },
       "extracted": [
         {
-          "question": "Design a   notification service for 10 million users.",
+          "question": "Design a notification service for 10 million users.",
           "company": "Mercari",
+          "topics": [
+            "system design",
+            "notifications",
+            "scalability"
+          ],
           "evidence_url": "https://example.com/posts/9",
           "_source_url": "https://example.com/posts/9"
         }
@@ -535,7 +567,7 @@
         {
           "field": "question",
           "expected": "Design a notification service for 10 million users.",
-          "actual": "Design a   notification service for 10 million users.",
+          "actual": "Design a notification service for 10 million users.",
           "correct": true
         },
         {
@@ -564,24 +596,20 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 1250.5392500315793,
-      "prompt_tokens": 336,
-      "completion_tokens": 41,
-      "total_tokens": 377
+      "latency_ms": 2129.9344999715686,
+      "prompt_tokens": 362,
+      "completion_tokens": 158,
+      "total_tokens": 520
     },
     {
       "id": "empty-body",
-      "passed": false,
+      "passed": true,
       "expect_no_row": true,
       "expected": {},
-      "extracted": [
-        {
-          "question": "One interview question mined from a community post.",
-          "evidence_url": "https://example.com/posts/10",
-          "_source_url": "https://example.com/posts/10"
-        }
+      "extracted": [],
+      "errors": [
+        "item 0: required field 'question' is missing"
       ],
-      "errors": [],
       "fields": [],
       "required": {
         "present": 0,
@@ -590,10 +618,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1385.376250022091,
-      "prompt_tokens": 319,
-      "completion_tokens": 31,
-      "total_tokens": 350
+      "latency_ms": 1688.6128339683637,
+      "prompt_tokens": 346,
+      "completion_tokens": 130,
+      "total_tokens": 476
     },
     {
       "id": "no-question-rant",
@@ -602,13 +630,14 @@
       "expected": {},
       "extracted": [
         {
-          "question": "What this is: One interview question mined from a community post.",
           "company": "Ramp",
           "evidence_url": "https://example.com/posts/11",
           "_source_url": "https://example.com/posts/11"
         }
       ],
-      "errors": [],
+      "errors": [
+        "item 0: required field 'question' is missing"
+      ],
       "fields": [],
       "required": {
         "present": 0,
@@ -617,14 +646,14 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1305.0757919554599,
-      "prompt_tokens": 342,
-      "completion_tokens": 42,
-      "total_tokens": 384
+      "latency_ms": 2026.6315410844982,
+      "prompt_tokens": 369,
+      "completion_tokens": 155,
+      "total_tokens": 524
     },
     {
       "id": "level-not-stated",
-      "passed": false,
+      "passed": true,
       "expect_no_row": false,
       "expected": {
         "question": "Implement a tokenizer from scratch.",
@@ -634,8 +663,12 @@
       },
       "extracted": [
         {
-          "question": "My friend at OpenAI said their team asks candidates to implement a tokenizer from scratch.",
+          "question": "implement a tokenizer from scratch",
           "company": "OpenAI",
+          "topics": [
+            "tokenizer",
+            "implementation"
+          ],
           "evidence_url": "https://example.com/posts/12",
           "_source_url": "https://example.com/posts/12"
         }
@@ -645,8 +678,8 @@
         {
           "field": "question",
           "expected": "Implement a tokenizer from scratch.",
-          "actual": "My friend at OpenAI said their team asks candidates to implement a tokenizer from scratch.",
-          "correct": false
+          "actual": "implement a tokenizer from scratch",
+          "correct": true
         },
         {
           "field": "company",
@@ -674,10 +707,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 1481.3388339825906,
-      "prompt_tokens": 339,
-      "completion_tokens": 47,
-      "total_tokens": 386
+      "latency_ms": 3660.309416009113,
+      "prompt_tokens": 365,
+      "completion_tokens": 381,
+      "total_tokens": 746
     }
   ]
 }
