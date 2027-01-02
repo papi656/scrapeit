@@ -71,6 +71,10 @@ LLM_SCRAPE_MODEL=gpt-4o-mini        # drives the browser
 LLM_EXTRACT_MODEL=gpt-4o            # blank fields fall back to the scrape values
 LLM_EXTRACT_API_KEY=
 
+# Optional: extra HTTP headers sent on every LLM request (JSON object).
+# Some providers require a routing/session header, e.g. OpenCode Go.
+# LLM_SCRAPE_HEADERS={"x-opencode-session": "scrapeit"}
+
 SINK_ENDPOINT_URL=https://your-api.example.com/questions
 SINK_AUTH_TOKEN=...
 ```
@@ -158,6 +162,26 @@ Every run explores the page with LLM #1 — nothing is cached or learned yet, so
 run 2 costs the same as run 1. A replay path that would avoid re-exploring a page
 was designed and then removed on purpose; it is **not built**. That is the main
 piece of future work.
+
+## Tests and evals
+
+Static tests cover every module without Chrome, network, or an LLM:
+
+```bash
+uv run pytest
+```
+
+The extraction eval measures correctness, latency, tokens, and optional cost
+against a small golden dataset:
+
+```bash
+uv run python -m evals.extraction --mode replay   # offline, deterministic
+uv run python -m evals.extraction --mode live     # configured LLM_EXTRACT_* model
+uv run python -m evals.extraction --mode record --write-baseline
+```
+
+See [`evals/README.md`](./evals/README.md) for the dataset format, metrics, and
+how to refresh the checked-in fixtures/baseline.
 
 ## License
 

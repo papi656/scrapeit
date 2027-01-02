@@ -42,7 +42,11 @@ class ExtractResult:
 
 
 def _client(cfg: LLMConfig) -> OpenAI:
-    return OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+    return OpenAI(
+        base_url=cfg.base_url,
+        api_key=cfg.api_key,
+        default_headers=cfg.headers or None,
+    )
 
 
 def _item_prompt(model: DataModel, item: Item) -> str:
@@ -79,10 +83,20 @@ def _parse_json(text: str) -> dict[str, Any]:
     return parsed
 
 
-def extract(items: list[Item], model: DataModel) -> ExtractResult:
-    """Fill ``model`` from each item. Never raises -- per-item failures are recorded."""
-    cfg = llm_config("extract")
-    client = _client(cfg)
+def extract(
+    items: list[Item],
+    model: DataModel,
+    *,
+    client: Any | None = None,
+    llm_cfg: LLMConfig | None = None,
+) -> ExtractResult:
+    """Fill ``model`` from each item. Never raises -- per-item failures are recorded.
+
+    ``client`` / ``llm_cfg`` are optional injection seams for tests and offline
+    evals. By default the configured extract LLM is used, exactly as before.
+    """
+    cfg = llm_cfg or llm_config("extract")
+    client = client or _client(cfg)
 
     result = ExtractResult(rows=[])
     for i, item in enumerate(items):

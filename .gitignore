@@ -11,3 +11,7 @@ runs/
 
 # Working notes, not part of the tool.
 todo.md
+
+# Test + eval transient output.
+.pytest_cache/
+evals/results/

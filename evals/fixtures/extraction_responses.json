@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "model": "deepseek-v4.1-flash",
+  "recorded_at": "2027-01-02T09:16:32.089050+00:00",
+  "cases": {
+    "structured-fields": {
+      "content": "{\"question\": \"Design a globally distributed rate limiter that supports per-user quotas.\", \"company\": \"Meta\", \"role\": \"Backend Engineer\", \"role_level\": \"senior\", \"topics\": [\"system design\", \"rate limiting\", \"distributed systems\"], \"evidence_url\": \"https://example.com/posts/1\"}",
+      "prompt_tokens": 372,
+      "completion_tokens": 72,
+      "total_tokens": 444,
+      "latency_ms": 1451.9264589762315
+    },
+    "natural-prose": {
+      "content": "{\"question\":\"Given a binary tree, return its level order traversal.\",\"company\":\"Google\",\"role\":\"new grad software engineer\",\"role_level\":\"new_grad\",\"topics\":[\"binary tree\",\"level order traversal\"],\"evidence_url\":\"https://example.com/posts/2\"}",
+      "prompt_tokens": 369,
+      "completion_tokens": 247,
+      "total_tokens": 616,
+      "latency_ms": 2571.0265000816435
+    },
+    "missing-optionals": {
+      "content": "{\"question\": \"Implement an LRU cache with O(1) get and put.\", \"topics\": [\"data structures\", \"LRU cache\", \"algorithms\"], \"evidence_url\": \"https://example.com/posts/3\"}",
+      "prompt_tokens": 359,
+      "completion_tokens": 110,
+      "total_tokens": 469,
+      "latency_ms": 1656.2172080157325
+    },
+    "company-only": {
+      "content": "{\"question\": \"Design a URL shortener that handles millions of redirects per day.\", \"company\": \"Amazon\", \"topics\": [\"system design\", \"url shortener\", \"scalability\"], \"evidence_url\": \"https://example.com/posts/4\"}",
+      "prompt_tokens": 360,
+      "completion_tokens": 98,
+      "total_tokens": 458,
+      "latency_ms": 1593.0106251034886
+    },
+    "intern-enum": {
+      "content": "{\"question\":\"Reverse a linked list in place.\",\"company\":\"Stripe\",\"role\":\"Software Engineering Intern\",\"role_level\":\"intern\",\"topics\":[\"linked lists\",\"algorithms\",\"data structures\"],\"evidence_url\":\"https://example.com/posts/5\"}",
+      "prompt_tokens": 363,
+      "completion_tokens": 113,
+      "total_tokens": 476,
+      "latency_ms": 1953.497541951947
+    },
+    "staff-enum": {
+      "content": "{\"question\": \"How would you design a multi-region active-active database architecture?\", \"company\": \"Netflix\", \"role_level\": \"staff\", \"topics\": [\"system design\", \"databases\", \"distributed systems\"], \"evidence_url\": \"https://example.com/posts/6\"}",
+      "prompt_tokens": 363,
+      "completion_tokens": 274,
+      "total_tokens": 637,
+      "latency_ms": 2595.2785830013454
+    },
+    "topic-tags": {
+      "content": "{\"question\": \"Explain how TCP congestion control works.\", \"company\": \"Cloudflare\", \"role\": \"Systems Engineer\", \"topics\": [\"networking\", \"tcp\"], \"evidence_url\": \"https://example.com/posts/7\"}",
+      "prompt_tokens": 369,
+      "completion_tokens": 53,
+      "total_tokens": 422,
+      "latency_ms": 1149.3483339436352
+    },
+    "long-body": {
+      "content": "{\"question\":\"Design a metrics ingestion pipeline that can handle one million data points per second.\",\"company\":\"Datadog\",\"role\":\"Senior Software Engineer\",\"role_level\":\"senior\",\"topics\":[\"system design\",\"data pipelines\",\"metrics ingestion\"],\"evidence_url\":\"https://example.com/posts/8\"}",
+      "prompt_tokens": 480,
+      "completion_tokens": 153,
+      "total_tokens": 633,
+      "latency_ms": 1796.313084079884
+    },
+    "unicode-whitespace": {
+      "content": "{\"question\":\"Design a notification service for 10 million users.\",\"company\":\"Mercari\",\"topics\":[\"system design\",\"notifications\",\"scalability\"],\"evidence_url\":\"https://example.com/posts/9\"}",
+      "prompt_tokens": 362,
+      "completion_tokens": 158,
+      "total_tokens": 520,
+      "latency_ms": 2129.9344999715686
+    },
+    "empty-body": {
+      "content": "{}",
+      "prompt_tokens": 346,
+      "completion_tokens": 130,
+      "total_tokens": 476,
+      "latency_ms": 1688.6128339683637
+    },
+    "no-question-rant": {
+      "content": "{\"company\":\"Ramp\",\"evidence_url\":\"https://example.com/posts/11\"}",
+      "prompt_tokens": 369,
+      "completion_tokens": 155,
+      "total_tokens": 524,
+      "latency_ms": 2026.6315410844982
+    },
+    "level-not-stated": {
+      "content": "{\"question\":\"implement a tokenizer from scratch\",\"company\":\"OpenAI\",\"topics\":[\"tokenizer\",\"implementation\"],\"evidence_url\":\"https://example.com/posts/12\"}",
+      "prompt_tokens": 365,
+      "completion_tokens": 381,
+      "total_tokens": 746,
+      "latency_ms": 3660.309416009113
+    }
+  }
+}
