@@ -62,6 +62,7 @@ class RunRecord:
     mode: str
     sort: str
     count_cap: int
+    recipe_written: bool = False
     items_returned: int = 0
     items_extracted: int = 0
     turns: int = 0

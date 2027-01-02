@@ -33,7 +33,7 @@ def test_defaults_forwarded(monkeypatch):
     assert calls == [
         (
             ("latest", 10, "sources.yaml", "data_model.yaml"),
-            {"do_extract": True, "do_post": True},
+            {"do_extract": True, "do_post": True, "use_replay": True},
         )
     ]
 
@@ -58,9 +58,15 @@ def test_all_flags_forwarded(monkeypatch):
     assert calls == [
         (
             ("hottest", 3, "s.yaml", "d.yaml"),
-            {"do_extract": False, "do_post": False},
+            {"do_extract": False, "do_post": False, "use_replay": True},
         )
     ]
+
+
+def test_no_replay_flag_forwarded(monkeypatch):
+    calls = patch_run_all(monkeypatch, [record()])
+    assert cli.main(["--no-replay"]) == 0
+    assert calls[0][1]["use_replay"] is False
 
 
 def test_partial_failure_exits_zero(monkeypatch, capsys):

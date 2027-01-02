@@ -26,6 +26,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-model", default=DEFAULT_DATA_MODEL_PATH)
     parser.add_argument("--no-extract", action="store_true", help="skip the extraction LLM; emit raw items only")
     parser.add_argument("--no-post", action="store_true", help="stage and extract, but do not POST")
+    parser.add_argument(
+        "--no-replay",
+        action="store_true",
+        help="ignore saved recipes and always explore with the scrape LLM",
+    )
     args = parser.parse_args(argv)
 
     records = run_all(
@@ -35,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
         args.data_model,
         do_extract=not args.no_extract,
         do_post=not args.no_post,
+        use_replay=not args.no_replay,
     )
 
     ok = [r for r in records if not r.error]
