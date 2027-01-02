@@ -258,3 +258,14 @@ def test_run_all_skips_model_load_when_no_extract(monkeypatch):
     monkeypatch.setattr(runner, "load_data_model", lambda path: (_ for _ in ()).throw(AssertionError("should not load")))
     monkeypatch.setattr(runner, "sink_config", lambda: sink_cfg())
     assert runner.run_all("latest", 5, do_extract=False) == []
+
+
+def test_run_all_no_post_skips_sink_config(monkeypatch):
+    monkeypatch.setattr(runner, "load_sources", lambda path: [])
+    monkeypatch.setattr(runner, "load_data_model", lambda path: DataModel("m", "", []))
+    monkeypatch.setattr(
+        runner,
+        "sink_config",
+        lambda: (_ for _ in ()).throw(AssertionError("sink_config should not be called")),
+    )
+    assert runner.run_all("latest", 5, do_post=False) == []

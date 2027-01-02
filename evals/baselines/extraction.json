@@ -1,7 +1,7 @@
 {
   "kind": "extraction_eval",
   "mode": "record",
-  "generated_at": "2027-01-02T09:16:32.087706+00:00",
+  "generated_at": "2027-01-02T09:27:41.393813+00:00",
   "model": "deepseek-v4.1-flash",
   "dataset": "evals/data/extraction.jsonl",
   "dataset_hash": "e6db739f7f712445a8a2d87d57e62fcada36a0ff9885be42895380c530884695",
@@ -14,8 +14,8 @@
   },
   "metrics": {
     "cases": 12,
-    "passed_cases": 11,
-    "case_pass_rate": 0.9166666666666666,
+    "passed_cases": 12,
+    "case_pass_rate": 1.0,
     "field_correct": 39,
     "field_total": 39,
     "field_accuracy": 1.0,
@@ -25,13 +25,13 @@
     "hallucinated_fields": 0,
     "hallucination_opportunities": 10,
     "hallucination_rate": 0.0,
-    "mean_latency_ms": 2022.6755521822877,
-    "p50_latency_ms": 1874.9053130159155,
-    "p95_latency_ms": 3660.309416009113,
+    "mean_latency_ms": 2027.4046630753826,
+    "p50_latency_ms": 2005.0447499961592,
+    "p95_latency_ms": 2979.047916014679,
     "prompt_tokens": 4477,
-    "completion_tokens": 1944,
-    "total_tokens": 6421,
-    "estimated_cost_usd": 0.0018379499999999999
+    "completion_tokens": 2076,
+    "total_tokens": 6553,
+    "estimated_cost_usd": 0.0019171499999999998
   },
   "cases": [
     {
@@ -93,10 +93,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1451.9264589762315,
+      "latency_ms": 1394.2860829411075,
       "prompt_tokens": 372,
-      "completion_tokens": 72,
-      "total_tokens": 444
+      "completion_tokens": 62,
+      "total_tokens": 434
     },
     {
       "id": "natural-prose",
@@ -111,11 +111,12 @@
         {
           "question": "Given a binary tree, return its level order traversal.",
           "company": "Google",
-          "role": "new grad software engineer",
+          "role": "software engineer",
           "role_level": "new_grad",
           "topics": [
             "binary tree",
-            "level order traversal"
+            "level order traversal",
+            "algorithms"
           ],
           "evidence_url": "https://example.com/posts/2",
           "_source_url": "https://example.com/posts/2"
@@ -149,10 +150,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 2571.0265000816435,
+      "latency_ms": 2243.0332500953227,
       "prompt_tokens": 369,
-      "completion_tokens": 247,
-      "total_tokens": 616
+      "completion_tokens": 238,
+      "total_tokens": 607
     },
     {
       "id": "missing-optionals",
@@ -169,7 +170,7 @@
           "question": "Implement an LRU cache with O(1) get and put.",
           "topics": [
             "data structures",
-            "LRU cache",
+            "caching",
             "algorithms"
           ],
           "evidence_url": "https://example.com/posts/3",
@@ -210,10 +211,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 3,
       "fatal_error": false,
-      "latency_ms": 1656.2172080157325,
+      "latency_ms": 1740.2128329267725,
       "prompt_tokens": 359,
-      "completion_tokens": 110,
-      "total_tokens": 469
+      "completion_tokens": 116,
+      "total_tokens": 475
     },
     {
       "id": "company-only",
@@ -272,10 +273,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 1593.0106251034886,
+      "latency_ms": 1331.2662090174854,
       "prompt_tokens": 360,
-      "completion_tokens": 98,
-      "total_tokens": 458
+      "completion_tokens": 112,
+      "total_tokens": 472
     },
     {
       "id": "intern-enum",
@@ -294,9 +295,8 @@
           "role": "Software Engineering Intern",
           "role_level": "intern",
           "topics": [
-            "linked lists",
-            "algorithms",
-            "data structures"
+            "data structures",
+            "linked list"
           ],
           "evidence_url": "https://example.com/posts/5",
           "_source_url": "https://example.com/posts/5"
@@ -336,10 +336,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1953.497541951947,
+      "latency_ms": 1537.2419999912381,
       "prompt_tokens": 363,
-      "completion_tokens": 113,
-      "total_tokens": 476
+      "completion_tokens": 110,
+      "total_tokens": 473
     },
     {
       "id": "staff-enum",
@@ -354,6 +354,7 @@
         {
           "question": "How would you design a multi-region active-active database architecture?",
           "company": "Netflix",
+          "role": "Staff engineer",
           "role_level": "staff",
           "topics": [
             "system design",
@@ -392,10 +393,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 2595.2785830013454,
+      "latency_ms": 2866.8224159628153,
       "prompt_tokens": 363,
-      "completion_tokens": 274,
-      "total_tokens": 637
+      "completion_tokens": 296,
+      "total_tokens": 659
     },
     {
       "id": "topic-tags",
@@ -470,10 +471,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 1,
       "fatal_error": false,
-      "latency_ms": 1149.3483339436352,
+      "latency_ms": 1533.5396659793332,
       "prompt_tokens": 369,
-      "completion_tokens": 53,
-      "total_tokens": 422
+      "completion_tokens": 110,
+      "total_tokens": 479
     },
     {
       "id": "long-body",
@@ -493,8 +494,8 @@
           "role_level": "senior",
           "topics": [
             "system design",
-            "data pipelines",
-            "metrics ingestion"
+            "metrics ingestion",
+            "scalability"
           ],
           "evidence_url": "https://example.com/posts/8",
           "_source_url": "https://example.com/posts/8"
@@ -534,10 +535,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1796.313084079884,
+      "latency_ms": 1856.0909579973668,
       "prompt_tokens": 480,
-      "completion_tokens": 153,
-      "total_tokens": 633
+      "completion_tokens": 161,
+      "total_tokens": 641
     },
     {
       "id": "unicode-whitespace",
@@ -551,11 +552,11 @@
       },
       "extracted": [
         {
-          "question": "Design a notification service for 10 million users.",
+          "question": "Design a   notification service for 10 million users.",
           "company": "Mercari",
           "topics": [
             "system design",
-            "notifications",
+            "notification service",
             "scalability"
           ],
           "evidence_url": "https://example.com/posts/9",
@@ -567,7 +568,7 @@
         {
           "field": "question",
           "expected": "Design a notification service for 10 million users.",
-          "actual": "Design a notification service for 10 million users.",
+          "actual": "Design a   notification service for 10 million users.",
           "correct": true
         },
         {
@@ -596,10 +597,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 2129.9344999715686,
+      "latency_ms": 2153.9985419949517,
       "prompt_tokens": 362,
-      "completion_tokens": 158,
-      "total_tokens": 520
+      "completion_tokens": 223,
+      "total_tokens": 585
     },
     {
       "id": "empty-body",
@@ -618,23 +619,17 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 1688.6128339683637,
+      "latency_ms": 2338.19699997548,
       "prompt_tokens": 346,
-      "completion_tokens": 130,
-      "total_tokens": 476
+      "completion_tokens": 188,
+      "total_tokens": 534
     },
     {
       "id": "no-question-rant",
-      "passed": false,
+      "passed": true,
       "expect_no_row": true,
       "expected": {},
-      "extracted": [
-        {
-          "company": "Ramp",
-          "evidence_url": "https://example.com/posts/11",
-          "_source_url": "https://example.com/posts/11"
-        }
-      ],
+      "extracted": [],
       "errors": [
         "item 0: required field 'question' is missing"
       ],
@@ -646,10 +641,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 0,
       "fatal_error": false,
-      "latency_ms": 2026.6315410844982,
+      "latency_ms": 2355.119084008038,
       "prompt_tokens": 369,
-      "completion_tokens": 155,
-      "total_tokens": 524
+      "completion_tokens": 190,
+      "total_tokens": 559
     },
     {
       "id": "level-not-stated",
@@ -666,7 +661,7 @@
           "question": "implement a tokenizer from scratch",
           "company": "OpenAI",
           "topics": [
-            "tokenizer",
+            "tokenization",
             "implementation"
           ],
           "evidence_url": "https://example.com/posts/12",
@@ -707,10 +702,10 @@
       "hallucinated": 0,
       "hallucination_opportunities": 2,
       "fatal_error": false,
-      "latency_ms": 3660.309416009113,
+      "latency_ms": 2979.047916014679,
       "prompt_tokens": 365,
-      "completion_tokens": 381,
-      "total_tokens": 746
+      "completion_tokens": 270,
+      "total_tokens": 635
     }
   ]
 }

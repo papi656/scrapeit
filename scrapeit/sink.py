@@ -10,6 +10,8 @@ The exit path is configured entirely by environment variables; see
 from __future__ import annotations
 
 import json
+import random
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,11 +28,12 @@ RUNS_DIR = Path("runs")
 
 
 def _slug(source_id: str) -> str:
-    return source_id.replace("/", "_").replace(":", "__")
+    slug = source_id.replace("/", "_").replace(":", "__")
+    return re.sub(r"[^A-Za-z0-9._-]", "_", slug)
 
 
 def _stamp() -> str:
-    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
 
 def write_staging(source: Source, sort: str, result: ReadResult) -> Path:
@@ -93,20 +96,60 @@ class PermanentPostError(RuntimeError):
     """The endpoint rejected the payload. Retrying will not help."""
 
 
+class RetryablePostError(RuntimeError):
+    """A transient HTTP status that may succeed on retry."""
+
+    def __init__(self, message: str, retry_after: float | None = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def _parse_retry_after(value: str | None) -> float | None:
+    if not value:
+        return None
+    try:
+        seconds = float(value.strip())
+    except ValueError:
+        return None
+    return seconds if seconds >= 0 else None
+
+
+def _retry_delay(attempt: int, retry_after: float | None = None) -> float:
+    base = retry_after if retry_after is not None else min(2.0 ** attempt, 10.0)
+    base = max(0.0, min(float(base), 60.0))
+    if base == 0:
+        return 0.0
+    return base + random.uniform(0.0, min(0.25 * base, 1.0))
+
+
 def _post_once(cfg: SinkConfig, body: dict[str, Any]) -> None:
-    """One attempt. Raises on failure. Raises :class:`PermanentPostError` on 4xx."""
+    """One attempt. Raises on failure.
+
+    Permanent errors: 3xx redirects and 4xx other than 408/429.
+    Retryable: 408, 429, 5xx.
+    """
     response = httpx.post(
         cfg.endpoint_url,  # type: ignore[arg-type]
         headers=_headers(cfg),
         json=body,
         timeout=cfg.timeout,
     )
-    # 4xx means we sent something wrong -- retrying will not help, except 429.
-    if 400 <= response.status_code < 500 and response.status_code != 429:
+    status = response.status_code
+    if 200 <= status < 300:
+        return
+    if 300 <= status < 400:
+        location = response.headers.get("location", "")
         raise PermanentPostError(
-            f"endpoint rejected the payload: HTTP {response.status_code} {response.text[:200]}"
+            f"endpoint redirected: HTTP {status}" + (f" -> {location}" if location else "")
         )
-    response.raise_for_status()
+    if 400 <= status < 500 and status not in (408, 429):
+        raise PermanentPostError(
+            f"endpoint rejected the payload: HTTP {status} {response.text[:200]}"
+        )
+    retry_after = _parse_retry_after(response.headers.get("retry-after"))
+    raise RetryablePostError(
+        f"endpoint returned HTTP {status} {response.text[:200]}", retry_after=retry_after
+    )
 
 
 def post(source: Source, sort: str, model_name: str, rows: list[dict[str, Any]], cfg: SinkConfig) -> tuple[bool, str | None]:
@@ -131,10 +174,14 @@ def post(source: Source, sort: str, model_name: str, rows: list[dict[str, Any]],
             except PermanentPostError as exc:
                 # Do not retry: the payload or the auth is wrong.
                 return False, str(exc)
+            except RetryablePostError as exc:
+                last_error = f"{type(exc).__name__}: {exc}"
+                if attempt < cfg.max_retries:
+                    time.sleep(_retry_delay(attempt, exc.retry_after))
             except Exception as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 if attempt < cfg.max_retries:
-                    time.sleep(min(2**attempt, 10))
+                    time.sleep(_retry_delay(attempt))
         if last_error:
             return False, f"POST failed after {cfg.max_retries + 1} attempts: {last_error}"
 
