@@ -48,9 +48,11 @@ SYSTEM_PROMPT = """You read a web page and extract the list of content items it 
 
 The page has already been loaded in a browser. You cannot click or navigate. You have three tools:
 
-- inspect(js_expr): evaluate a JavaScript expression in the page and see the result.
+- inspect(js_expr): evaluate a READ-ONLY JavaScript expression in the page and see the result.
   Use this to test hypotheses about the page structure. Prefer expressions that return
   JSON.stringify(...) of a small, summarised result - never dump the whole DOM.
+  Only read existing DOM content. Do not fetch, navigate, click, submit, write storage,
+  or modify the DOM; unsafe expressions are rejected.
 - scroll(): scroll down one screen. Budgeted; you cannot scroll much.
 - finish(items): call this when you have the items. This ends the task.
 
@@ -190,7 +192,10 @@ def _run_tool(name: str, args: dict[str, Any], page: Page) -> tuple[str, ReadRes
             return f"ERROR: {type(exc).__name__}: {exc}", None
 
     if name == "scroll":
-        return scroll_once(page), None
+        try:
+            return scroll_once(page), None
+        except Exception as exc:
+            return f"ERROR: {type(exc).__name__}: {exc}", None
 
     if name == "finish":
         raw_items = args.get("items") or []

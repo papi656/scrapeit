@@ -138,6 +138,25 @@ def test_no_tool_calls_gets_a_nudge(make_fake_client, monkeypatch):
     assert {"role": "user", "content": "Use a tool: inspect, scroll, or finish."} in second_messages
 
 
+def test_scroll_tool_error_is_returned_not_fatal(make_fake_client, monkeypatch):
+    monkeypatch.setattr(reader, "inspect", inspect_result)
+
+    def broken_scroll(page):
+        raise RuntimeError("tab crashed")
+
+    monkeypatch.setattr(reader, "scroll_once", broken_scroll)
+    client = make_fake_client(
+        [
+            fake_response(tool_calls=[fake_tool_call("scroll", {})]),
+            fake_response(tool_calls=[finish_call([{"title": "T", "url": "https://example.com/t"}])]),
+        ]
+    )
+    result = reader.read(page(), source(), 10, client=client, llm_cfg=llm_cfg("scrape"))
+    assert len(result.items) == 1
+    tool_messages = [m for m in client.completions.calls[1]["messages"] if m["role"] == "tool"]
+    assert tool_messages[-1]["content"] == "ERROR: RuntimeError: tab crashed"
+
+
 def test_scroll_tool_uses_budget(make_fake_client, monkeypatch):
     monkeypatch.setattr(reader, "inspect", inspect_result)
     events = []

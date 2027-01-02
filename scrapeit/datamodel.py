@@ -108,15 +108,16 @@ def load_data_model(path: str | Path = "data_model.yaml") -> DataModel:
     )
 
 
-def _is_empty(value: Any) -> bool:
+def is_empty(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
 def validate(model: DataModel, payload: Any) -> tuple[dict[str, Any], list[str]]:
     """Loose validation. Returns ``(clean_row, problems)``.
 
-    Unknown keys are dropped. Required-but-missing fields are reported. Type
-    mismatches are reported but the value is kept where coercion is obvious.
+    Unknown keys are dropped. Required-but-missing fields, type mismatches,
+    and invalid enum values are reported and dropped; obvious numeric/list
+    coercions are kept.
     """
     problems: list[str] = []
     if not isinstance(payload, dict):
@@ -130,7 +131,7 @@ def validate(model: DataModel, payload: Any) -> tuple[dict[str, Any], list[str]]
     clean: dict[str, Any] = {}
     for f in model.fields:
         value = payload.get(f.name)
-        if _is_empty(value):
+        if is_empty(value):
             if f.required:
                 problems.append(f"required field {f.name!r} is missing")
             continue
@@ -156,6 +157,7 @@ def validate(model: DataModel, payload: Any) -> tuple[dict[str, Any], list[str]]
             problems.append(
                 f"field {f.name!r} is {value!r}, not one of {f.values}"
             )
+            continue
 
         clean[f.name] = value
 

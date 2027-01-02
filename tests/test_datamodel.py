@@ -148,4 +148,5 @@ def test_validate_bad_values_are_reported():
     assert "field 'count' is not an int: 'nope'" in problems
     assert "field 'score' is not a float: 'nope'" in problems
     assert "field 'flag' is not a bool: 'yes'" in problems
-    assert clean == {"name": "x", "kind": "z", "tags": ["single"]}
+    assert "kind" not in clean
+    assert clean == {"name": "x", "tags": ["single"]}

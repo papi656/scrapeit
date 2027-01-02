@@ -150,6 +150,10 @@ Add `id` + `url` to `sources.yaml` and run it. No per-site code, ever.
 - **No CSS selectors, no class names, anywhere.** Modern sites ship build-hashed
   classes (`jsx-4620f2a986d79272`) that change on every deploy. Anchor to
   structure and roles instead, so anything learned survives class renaming.
+- **Read-only DOM probes are validated, not sandboxed.** `inspect` rejects the
+  obvious network, storage, navigation, click/submit, and DOM-mutation APIs, but
+  a logged-in browser is still a trust boundary. Use a dedicated Chrome profile
+  that is not signed into sensitive accounts.
 - **Missing beats guessed.** Every field except `title` and `url` is nullable.
   The extraction model is told to omit rather than invent.
 - **Failure is per-source.** One dead source never costs the run; errors are

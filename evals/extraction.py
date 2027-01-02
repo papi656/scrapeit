@@ -108,18 +108,37 @@ class RecordingClient:
         self.chat = SimpleNamespace(completions=self.completions)
 
 
+def _entry_calls(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    if isinstance(entry.get("calls"), list):
+        calls = entry["calls"]
+        if not calls or not all(isinstance(call, dict) for call in calls):
+            raise EvalError("fixture 'calls' must be a non-empty list of objects")
+        return calls
+    return [entry]
+
+
 class ReplayCompletions:
-    def __init__(self, entry: dict[str, Any]):
-        self.entry = entry
+    def __init__(self, calls: list[dict[str, Any]]):
+        self.calls = calls
+        self.index = 0
 
     def create(self, **kwargs):
-        if self.entry.get("error"):
-            raise EvalError(f"recorded error: {self.entry['error']}")
-        content = str(self.entry.get("content") or "")
-        prompt_tokens = int(self.entry.get("prompt_tokens") or 0)
-        completion_tokens = int(self.entry.get("completion_tokens") or 0)
+        if self.index < len(self.calls):
+            entry = self.calls[self.index]
+            self.index += 1
+        elif len(self.calls) == 1:
+            # A single recorded call (e.g. one error) replays on every retry.
+            entry = self.calls[0]
+        else:
+            raise EvalError("ran out of recorded model calls for this case")
+
+        if entry.get("error"):
+            raise EvalError(f"recorded error: {entry['error']}")
+        content = str(entry.get("content") or "")
+        prompt_tokens = int(entry.get("prompt_tokens") or 0)
+        completion_tokens = int(entry.get("completion_tokens") or 0)
         total_tokens = int(
-            self.entry.get("total_tokens") or prompt_tokens + completion_tokens
+            entry.get("total_tokens") or prompt_tokens + completion_tokens
         )
         message = SimpleNamespace(content=content, tool_calls=None)
         usage = SimpleNamespace(
@@ -134,17 +153,32 @@ class ReplayCompletions:
 
 class ReplayClient:
     def __init__(self, entry: dict[str, Any]):
-        self.completions = ReplayCompletions(entry)
+        self.completions = ReplayCompletions(_entry_calls(entry))
         self.chat = SimpleNamespace(completions=self.completions)
 
 
-def _meta_from_entry(entry: dict[str, Any]) -> dict[str, Any]:
+def _meta_from_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    latencies = [
+        float(entry["latency_ms"])
+        for entry in entries
+        if entry.get("latency_ms") is not None
+    ]
     return {
-        "latency_ms": entry.get("latency_ms"),
-        "prompt_tokens": int(entry.get("prompt_tokens") or 0),
-        "completion_tokens": int(entry.get("completion_tokens") or 0),
-        "total_tokens": int(entry.get("total_tokens") or 0),
+        "latency_ms": sum(latencies) if latencies else None,
+        "prompt_tokens": sum(int(entry.get("prompt_tokens") or 0) for entry in entries),
+        "completion_tokens": sum(
+            int(entry.get("completion_tokens") or 0) for entry in entries
+        ),
+        "total_tokens": sum(int(entry.get("total_tokens") or 0) for entry in entries),
     }
+
+
+def _fixture_entry(records: list[dict[str, Any]]) -> dict[str, Any]:
+    if not records:
+        return {"error": "extract made no model call", "latency_ms": None}
+    if len(records) == 1:
+        return records[0]
+    return {"calls": records}
 
 
 def _run_case(
@@ -161,7 +195,7 @@ def _run_case(
         if fixture_entry is None:
             raise EvalError(f"no recorded response for case {case.id!r} in fixtures")
         client: Any = ReplayClient(fixture_entry)
-        meta = _meta_from_entry(fixture_entry)
+        meta = _meta_from_entries(_entry_calls(fixture_entry))
     else:
         if inner_client is None:
             raise EvalError("live mode needs an LLM client")
@@ -169,8 +203,8 @@ def _run_case(
         client = wrapper
         result = extract_module.extract([case.item], model, client=client, llm_cfg=cfg)
         records = wrapper.completions.records
-        record = records[0] if records else {"error": "extract made no model call", "latency_ms": None}
-        meta = _meta_from_entry(record)
+        record = _fixture_entry(records)
+        meta = _meta_from_entries(records)
         score = score_case(case, result.rows, model, errors=result.errors)
         return score, result, meta, record
 

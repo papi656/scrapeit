@@ -81,10 +81,8 @@ One JSON object per line:
 Recorded with `deepseek-v4.1-flash` (OpenCode Go) against the repo's
 `data_model.yaml` and the 12-case dataset, priced at $0.15/$0.60 per 1M tokens:
 
-- 11/12 cases pass (0.9167), field accuracy 1.000, hallucination rate 0.0
-- mean latency ~2.02 s, total 6,421 tokens, estimated cost ~$0.0018
+- 12/12 cases pass (1.000), field accuracy 1.000, hallucination rate 0.0
+- mean latency ~2.03 s, total 6,553 tokens, estimated cost ~$0.0019
 
-The one failing case, `no-question-rant`, is a real signal: the extractor still
-emits a row for a post that contains no question. Earlier runs with other
-models also leaked the data-model description into `question` on empty posts.
-Those are the first candidates for prompt/extraction improvements.
+The extractor now drops rows missing required fields and invalid enum values;
+the earlier `no-question-rant` failure is fixed.

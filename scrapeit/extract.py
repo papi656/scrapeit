@@ -9,14 +9,18 @@ context window.
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
 from openai import OpenAI
 
 from .config import LLMConfig, llm_config
-from .datamodel import DataModel, validate
+from .datamodel import DataModel, is_empty, validate
 from .models import Item
+
+# Bounded retries for transient API failures and malformed JSON responses.
+MAX_ATTEMPTS = 3
 
 SYSTEM_PROMPT = """You extract structured data from web content.
 
@@ -99,33 +103,57 @@ def extract(
     client = client or _client(cfg)
 
     result = ExtractResult(rows=[])
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+    ]
     for i, item in enumerate(items):
-        try:
-            response = client.chat.completions.create(
-                model=cfg.model,
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": _item_prompt(model, item)},
-                ],
-                temperature=0,
-            )
-        except Exception as exc:
-            result.errors.append(f"item {i}: extract call failed: {type(exc).__name__}: {exc}")
-            continue
+        item_messages = messages + [{"role": "user", "content": _item_prompt(model, item)}]
+        payload: dict[str, Any] | None = None
+        last_error: str | None = None
 
-        result.llm_calls += 1
-        if response.usage and response.usage.total_tokens:
-            result.tokens += response.usage.total_tokens
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                response = client.chat.completions.create(
+                    model=cfg.model,
+                    messages=item_messages,
+                    temperature=0,
+                )
+            except Exception as exc:
+                last_error = f"extract call failed: {type(exc).__name__}: {exc}"
+                if attempt < MAX_ATTEMPTS - 1:
+                    time.sleep(min(2**attempt, 10))
+                    continue
+                break
 
-        content = response.choices[0].message.content or ""
-        try:
-            payload = _parse_json(content)
-        except (json.JSONDecodeError, ValueError) as exc:
-            result.errors.append(f"item {i}: extract returned unparseable JSON ({exc})")
+            result.llm_calls += 1
+            if response.usage and response.usage.total_tokens:
+                result.tokens += response.usage.total_tokens
+
+            content = response.choices[0].message.content or ""
+            try:
+                payload = _parse_json(content)
+            except (json.JSONDecodeError, ValueError) as exc:
+                last_error = f"extract returned unparseable JSON ({exc})"
+                payload = None
+                if attempt < MAX_ATTEMPTS - 1:
+                    time.sleep(min(2**attempt, 10))
+                    continue
+                break
+            break
+
+        if payload is None:
+            result.errors.append(f"item {i}: {last_error or 'extract returned no usable JSON'}")
             continue
 
         row, problems = validate(model, payload)
         result.errors.extend(f"item {i}: {p}" for p in problems)
+
+        missing_required = [
+            f.name for f in model.fields if f.required and is_empty(row.get(f.name))
+        ]
+        if missing_required:
+            # Never emit a row the sink/store will reject for missing required data.
+            continue
         if row:
             # Keep provenance the model does not own.
             row.setdefault("_source_url", item.url)

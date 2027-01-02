@@ -3,7 +3,16 @@ from types import SimpleNamespace
 import pytest
 
 from scrapeit import fetcher
-from scrapeit.fetcher import FetchError, Page, close_page, open_page, scroll_once
+from scrapeit.fetcher import (
+    FetchError,
+    Page,
+    UnsafeInspectError,
+    close_page,
+    inspect,
+    open_page,
+    scroll_once,
+    validate_inspect_expr,
+)
 
 
 class FakeHelpers:
@@ -30,7 +39,10 @@ class FakeHelpers:
 
     def page_info(self):
         if self.page_infos:
-            return self.page_infos.pop(0)
+            item = self.page_infos.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
         return dict(self.page_info_result)
 
     def scroll(self, *args, **kwargs):
@@ -38,6 +50,10 @@ class FakeHelpers:
 
     def close_tab(self, target_id):
         self.calls.append(("close_tab", target_id))
+
+    def js(self, expr):
+        self.calls.append(("js", expr))
+        return "Example"
 
 
 @pytest.fixture
@@ -71,10 +87,18 @@ def test_open_page_ignores_network_idle_failure(helpers):
     assert page.target_id == "target-1"
 
 
-def test_open_page_rejects_native_dialog(helpers):
+def test_open_page_rejects_native_dialog_and_closes_tab(helpers):
     helpers.page_infos = [{"title": "Example", "dialog": "alert"}]
     with pytest.raises(FetchError, match="native dialog open"):
         open_page("https://example.com/")
+    assert ("close_tab", "target-1") in helpers.calls
+
+
+def test_open_page_closes_tab_when_page_info_fails(helpers):
+    helpers.page_infos = [RuntimeError("cdp hiccup")]
+    with pytest.raises(RuntimeError, match="cdp hiccup"):
+        open_page("https://example.com/")
+    assert ("close_tab", "target-1") in helpers.calls
 
 
 def test_scroll_once_increments_budget_and_reports(helpers):
@@ -120,3 +144,39 @@ def test_close_page_never_raises(monkeypatch):
 
     monkeypatch.setattr(fetcher, "H", Broken())
     close_page(Page(url="u", target_id="t"))
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "fetch('https://evil.example')",
+        "localStorage.getItem('token')",
+        "document.cookie",
+        "window.open('https://x')",
+        "el.click()",
+        "el.innerHTML = 'x'",
+        "document['cookie']",
+        "globalThis['fetch']('x')",
+        "location.href",
+        "setTimeout(() => 1, 10)",
+        "new Image()",
+    ],
+)
+def test_inspect_rejects_unsafe_expressions(expr):
+    with pytest.raises(UnsafeInspectError):
+        validate_inspect_expr(expr)
+
+
+def test_inspect_allows_read_only_dom_queries(helpers):
+    expr = "JSON.stringify(Array.from(document.querySelectorAll('h3')).slice(0,5).map(h=>h.textContent))"
+    assert validate_inspect_expr(expr) == expr
+    assert validate_inspect_expr("document.title") == "document.title"
+    inspect("document.title")
+    assert helpers.calls[-1] == ("js", "document.title")
+
+
+def test_inspect_rejects_empty_and_long_expressions(helpers):
+    with pytest.raises(UnsafeInspectError, match="empty"):
+        validate_inspect_expr("   ")
+    with pytest.raises(UnsafeInspectError, match="too long"):
+        validate_inspect_expr("x" * 5000)

@@ -16,6 +16,11 @@ from evals.extraction import (
 from scrapeit.datamodel import DataModel, Field
 
 
+@pytest.fixture(autouse=True)
+def _no_extract_sleep(monkeypatch):
+    monkeypatch.setattr("scrapeit.extract.time.sleep", lambda seconds: None)
+
+
 def model():
     return DataModel(
         "interview_question",
@@ -342,3 +347,25 @@ def test_checked_in_replay_matches_baseline():
         price_out=pricing["completion_per_million_usd"],
     )
     assert metrics == baseline["metrics"]
+
+
+def test_run_eval_replay_supports_multiple_recorded_calls(tmp_path):
+    cases = load_cases(write_jsonl(tmp_path / "cases.jsonl", entries()))
+    multi = fixture()
+    multi["cases"]["a"] = {
+        "calls": [
+            {"error": "RuntimeError: transient", "latency_ms": 5.0},
+            {
+                "content": json.dumps({"question": "Q", "company": "Acme"}),
+                "prompt_tokens": 100,
+                "completion_tokens": 20,
+                "total_tokens": 120,
+                "latency_ms": 7.0,
+            },
+        ]
+    }
+    reports, metrics, _ = run_eval(cases, model(), llm_cfg("extract"), mode="replay", fixture=multi)
+    assert reports[0]["passed"] is True
+    assert reports[0]["errors"] == []
+    assert reports[0]["prompt_tokens"] == 100
+    assert reports[0]["latency_ms"] == 12.0

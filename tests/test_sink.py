@@ -10,6 +10,11 @@ from scrapeit.config import SinkConfig
 from scrapeit.models import Item, RunRecord, Source
 
 
+@pytest.fixture(autouse=True)
+def _no_jitter(monkeypatch):
+    monkeypatch.setattr(sink.random, "uniform", lambda low, high: 0.0)
+
+
 def cfg(**overrides):
     values = dict(
         endpoint_url="http://localhost:8010/questions",
@@ -24,8 +29,13 @@ def cfg(**overrides):
     return SinkConfig(**values)
 
 
-def response(status: int, text: str = "body"):
-    return httpx.Response(status, text=text, request=httpx.Request("POST", "http://test"))
+def response(status: int, text: str = "body", headers: dict[str, str] | None = None):
+    return httpx.Response(
+        status,
+        text=text,
+        headers=headers,
+        request=httpx.Request("POST", "http://test"),
+    )
 
 
 def source():
@@ -204,3 +214,54 @@ def test_post_exhausts_retries(monkeypatch):
     assert "ConnectError" in error
     assert len(calls) == 3
     assert sleeps == [1, 2]
+
+
+def test_post_302_redirect_is_permanent_not_success(monkeypatch):
+    calls = []
+    sleeps = []
+
+    def fake_post(url, **kwargs):
+        calls.append(1)
+        return response(302, headers={"location": "https://other.example/x"})
+
+    monkeypatch.setattr(sink.httpx, "post", fake_post)
+    monkeypatch.setattr(sink.time, "sleep", sleeps.append)
+    posted, error = sink.post(source(), "latest", "m", [{"a": 1}], cfg(max_retries=3))
+
+    assert posted is False
+    assert "redirected: HTTP 302" in error
+    assert len(calls) == 1
+    assert sleeps == []
+
+
+def test_post_408_is_retried(monkeypatch):
+    statuses = [response(408), response(200)]
+    calls = []
+
+    def fake_post(url, **kwargs):
+        calls.append(1)
+        return statuses.pop(0)
+
+    monkeypatch.setattr(sink.httpx, "post", fake_post)
+    monkeypatch.setattr(sink.time, "sleep", lambda s: None)
+    posted, error = sink.post(source(), "latest", "m", [{"a": 1}], cfg(max_retries=1))
+    assert (posted, error) == (True, None)
+    assert len(calls) == 2
+
+
+def test_post_honors_retry_after_header(monkeypatch):
+    statuses = [response(429, headers={"retry-after": "2.5"}), response(200)]
+    sleeps = []
+
+    monkeypatch.setattr(sink.httpx, "post", lambda url, **kwargs: statuses.pop(0))
+    monkeypatch.setattr(sink.time, "sleep", sleeps.append)
+    posted, error = sink.post(source(), "latest", "m", [{"a": 1}], cfg(max_retries=1))
+    assert (posted, error) == (True, None)
+    assert sleeps == [2.5]
+
+
+def test_retry_delay_has_bounded_jitter(monkeypatch):
+    monkeypatch.setattr(sink.random, "uniform", lambda low, high: high)
+    assert sink._retry_delay(0) == pytest.approx(1.25)
+    assert sink._retry_delay(1, retry_after=0.8) == pytest.approx(1.0)
+    assert sink._retry_delay(0, retry_after=0) == 0.0

@@ -117,9 +117,10 @@ def run_all(
     """Run every source. One failure must not cost the run."""
     sources = load_sources(sources_path)
     data_model = load_data_model(data_model_path) if do_extract else None
-    cfg = sink_config()
-    if do_post and not cfg.endpoint_url:
-        print("[sink] SINK_ENDPOINT_URL is not set - extracted rows will be staged but not POSTed")
+    if do_post:
+        cfg = sink_config()
+        if not cfg.endpoint_url:
+            print("[sink] SINK_ENDPOINT_URL is not set - extracted rows will be staged but not POSTed")
 
     records: list[RunRecord] = []
     for source in sources:
